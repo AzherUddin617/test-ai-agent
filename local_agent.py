@@ -274,7 +274,6 @@ class LocalAIAgent:
             tool_results.append(file_list)
 
         if 'file_read' in needed_tools:
-            import re
             file_match = re.search(r'(?:file|read)\s+(.+?)(?:\s|$)', user_query, re.IGNORECASE)
             if file_match:
                 filename = file_match.group(1).strip()

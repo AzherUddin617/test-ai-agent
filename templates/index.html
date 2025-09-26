@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local AI Agent - GPT-2 Powered Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 Local AI Agent</h1>
+            <p class="subtitle">GPT-2 Powered Assistant with Multiple Tools</p>
+        </header>
+
+        <div class="main-content">
+            <aside class="sidebar">
+                <div class="card">
+                    <h2>📚 Features</h2>
+                    <ul class="feature-list">
+                        <li>📁 <strong>File Operations</strong> - Read, write, list files</li>
+                        <li>💻 <strong>Code Execution</strong> - Run Python code safely</li>
+                        <li>🌤️ <strong>Weather Info</strong> - Get weather data</li>
+                        <li>⏰ <strong>Time Utilities</strong> - Time, timezone conversion</li>
+                        <li>📝 <strong>Text Processing</strong> - Keywords, sentiment, stats</li>
+                        <li>🌐 <strong>Web Scraping</strong> - Extract webpage content</li>
+                        <li>🔍 <strong>Web Search</strong> - DuckDuckGo integration</li>
+                        <li>🧮 <strong>Calculator</strong> - Math operations</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h2>💡 Example Commands</h2>
+                    <div class="examples">
+                        <button class="example-btn" onclick="sendExample('list files in current directory')">
+                            📁 List files
+                        </button>
+                        <button class="example-btn" onclick="sendExample('what is the weather in London')">
+                            🌤️ Weather in London
+                        </button>
+                        <button class="example-btn" onclick="sendExample('what time is it')">
+                            ⏰ Current time
+                        </button>
+                        <button class="example-btn" onclick="sendExample('calculate 25 * 4 + 10')">
+                            🧮 Calculate
+                        </button>
+                        <button class="example-btn" onclick="sendExample('run code: print(\"Hello World\")')">
+                            💻 Run Python code
+                        </button>
+                        <button class="example-btn" onclick="sendExample('search for Python tutorials')">
+                            🔍 Search web
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>📖 Instructions</h2>
+                    <ol class="instructions">
+                        <li>Make sure GPT-2 server is running on port 8000</li>
+                        <li>Type your command in the chat box below</li>
+                        <li>Click Send or press Enter</li>
+                        <li>Tool results are returned directly</li>
+                        <li>Use clear button to reset conversation</li>
+                    </ol>
+                </div>
+            </aside>
+
+            <main class="chat-section">
+                <div class="card chat-card">
+                    <div id="chatBox" class="chat-box">
+                        <div class="welcome-message">
+                            <h3>👋 Welcome to Local AI Agent!</h3>
+                            <p>Try one of the example commands on the left, or type your own query below.</p>
+                        </div>
+                    </div>
+
+                    <div class="input-section">
+                        <textarea
+                            id="userInput"
+                            placeholder="Type your command here... (e.g., 'list files' or 'weather in Tokyo')"
+                            rows="3"
+                        ></textarea>
+                        <div class="button-group">
+                            <button id="sendBtn" class="btn btn-primary">
+                                <span>Send</span>
+                            </button>
+                            <button id="clearBtn" class="btn btn-secondary">
+                                <span>Clear History</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

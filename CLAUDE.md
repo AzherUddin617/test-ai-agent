@@ -4,10 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a local AI agent system built on GPT-2, consisting of:
+This is a modular AI agent system with multiple backend options:
 
-1. **gpt2_server.py** - Flask-based REST API server providing OpenAI-compatible endpoints for local GPT-2 inference
-2. **local_agent.py** - Agent client that consumes the GPT-2 API and provides tool integration (web search, calculations, file saving)
+1. **gemini_server.py** - Flask-based REST API server for Google Gemini API (recommended - more powerful)
+2. **gpt2_server.py** - Flask-based REST API server for local GPT-2 inference (offline option)
+3. **local_agent.py** - Agent client with tool integration
+4. **web_interface.py** - Web UI for the agent
 
 ## Architecture
 
@@ -35,35 +37,44 @@ This is a local AI agent system built on GPT-2, consisting of:
 
 ## Running the System
 
-### Start the GPT-2 Server:
+### Option 1: Using Gemini (Recommended)
+
+Get free API key: https://makersuite.google.com/app/apikey
+
 ```bash
-python gpt2_server.py --model gpt2 --host 127.0.0.1 --port 8000
+# Terminal 1 - Start Gemini Server
+set GEMINI_API_KEY=your_key
+python gemini_server.py
+
+# Terminal 2 - Start Web Interface
+python web_interface.py
+
+# Open browser: http://localhost:5000
 ```
 
-Server options:
-- `--model` - Model variant: gpt2, gpt2-medium, gpt2-large, gpt2-xl (default: gpt2)
-- `--host` - Host to bind to (default: 127.0.0.1)
-- `--port` - Port to bind to (default: 8000)
-- `--max-length` - Max generation length (default: 512)
-- `--temperature` - Sampling temperature (default: 0.7)
-- `--top-p` - Nucleus sampling parameter (default: 0.9)
+### Option 2: Using Local GPT-2
 
-### Run the Agent Client:
 ```bash
+# Terminal 1 - Start GPT-2 Server
+python gpt2_server.py --model gpt2
+
+# Terminal 2 - Start Web Interface or CLI
+python web_interface.py
+# or
 python local_agent.py
 ```
 
-The agent expects the GPT-2 server to be running at `http://127.0.0.1:8000`.
-
 ## Dependencies
 
-This project requires:
-- Flask - Web server
-- transformers - HuggingFace models and tokenizers
-- torch - PyTorch for model inference
-- requests - HTTP client for agent
+```bash
+pip install flask google-generativeai transformers torch requests beautifulsoup4 pytz
+```
 
-Note: No requirements.txt currently exists in this repository.
+Core dependencies:
+- Flask - Web server (for all servers and web interface)
+- google-generativeai - Gemini API client
+- transformers, torch - For local GPT-2 (optional if using Gemini)
+- requests, beautifulsoup4, pytz - For agent tools
 
 ## Code Conventions
 
