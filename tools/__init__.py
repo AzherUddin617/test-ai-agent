@@ -5,6 +5,10 @@ from .time_utils import TimeUtils
 from .text_processing import TextProcessing
 from .web_scraper import WebScraper
 from .web_search import WebSearch
+from .file_search import FileSearch
+from .media_library import MediaLibrary
+from .directory_opener import DirectoryOpener
+from .subtitle_tool import SubtitleTool
 
 __all__ = [
     'FileOperations',
@@ -13,5 +17,9 @@ __all__ = [
     'TimeUtils',
     'TextProcessing',
     'WebScraper',
-    'WebSearch'
+    'WebSearch',
+    'FileSearch',
+    'MediaLibrary',
+    'DirectoryOpener',
+    'SubtitleTool'
 ]

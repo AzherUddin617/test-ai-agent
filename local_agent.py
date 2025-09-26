@@ -5,7 +5,8 @@ from datetime import datetime
 import time
 import re
 
-from tools import FileOperations, CodeExecutor, Weather, TimeUtils, TextProcessing, WebScraper, WebSearch
+from tools import (FileOperations, CodeExecutor, Weather, TimeUtils, TextProcessing,
+                   WebScraper, WebSearch, FileSearch, MediaLibrary, DirectoryOpener, SubtitleTool)
 
 class LocalAIAgent:
     def __init__(self, api_base_url: str = "http://127.0.0.1:8000", model_name: str = "gpt2"):
@@ -26,6 +27,10 @@ class LocalAIAgent:
         self.text_processing = TextProcessing()
         self.web_scraper = WebScraper()
         self.web_search_tool = WebSearch()
+        self.file_search = FileSearch()
+        self.media_library = MediaLibrary()
+        self.directory_opener = DirectoryOpener()
+        self.subtitle_tool = SubtitleTool()
 
         self.tools = {
             "web_search": self.web_search,
@@ -44,7 +49,17 @@ class LocalAIAgent:
             "extract_keywords": self.text_processing.extract_keywords,
             "count_words": self.text_processing.count_words,
             "sentiment_analysis": self.text_processing.sentiment_analysis,
-            "scrape_webpage": self.web_scraper.scrape_webpage
+            "scrape_webpage": self.web_scraper.scrape_webpage,
+            "find_file": self.file_search.find_by_name,
+            "search_by_extension": self.file_search.search_by_extension,
+            "list_movies": self.media_library.list_movies,
+            "list_series": self.media_library.list_series,
+            "categorize_media": self.media_library.categorize_media,
+            "recent_added": self.media_library.recent_added,
+            "open_directory": self.directory_opener.open_directory,
+            "open_file": self.directory_opener.open_with_default_app,
+            "find_subtitles": self.subtitle_tool.find_subtitles,
+            "list_videos_no_subs": self.subtitle_tool.list_videos_without_subtitles
         }
         
         # Test connection to local API
@@ -225,6 +240,38 @@ class LocalAIAgent:
         if any(keyword in query_lower for keyword in time_keywords):
             needed_tools.append('get_time')
 
+        find_keywords = ['find file', 'search file', 'locate file', 'find by name']
+        if any(keyword in query_lower for keyword in find_keywords):
+            needed_tools.append('find_file')
+
+        movie_keywords = ['list movies', 'show movies', 'all movies', 'movie list']
+        if any(keyword in query_lower for keyword in movie_keywords):
+            needed_tools.append('list_movies')
+
+        series_keywords = ['list series', 'show series', 'tv shows', 'list tv']
+        if any(keyword in query_lower for keyword in series_keywords):
+            needed_tools.append('list_series')
+
+        categorize_keywords = ['categorize media', 'organize media', 'media categories']
+        if any(keyword in query_lower for keyword in categorize_keywords):
+            needed_tools.append('categorize_media')
+
+        recent_keywords = ['recent', 'recently added', 'new files', 'latest']
+        if any(keyword in query_lower for keyword in recent_keywords):
+            needed_tools.append('recent_added')
+
+        open_keywords = ['open directory', 'open folder', 'show folder']
+        if any(keyword in query_lower for keyword in open_keywords):
+            needed_tools.append('open_directory')
+
+        subtitle_keywords = ['find subtitle', 'subtitle for', 'srt file']
+        if any(keyword in query_lower for keyword in subtitle_keywords):
+            needed_tools.append('find_subtitles')
+
+        nosub_keywords = ['no subtitle', 'missing subtitle', 'without subtitle']
+        if any(keyword in query_lower for keyword in nosub_keywords):
+            needed_tools.append('list_videos_no_subs')
+
         return needed_tools
     
     def extract_search_query(self, user_query: str) -> str:
@@ -300,6 +347,55 @@ class LocalAIAgent:
                 print(f"💻 Executing code...")
                 exec_result = self.code_executor.execute_code(code)
                 tool_results.append(exec_result)
+
+        if 'find_file' in needed_tools:
+            search_match = re.search(r'(?:find|search|locate)\s+(?:file\s+)?(.+)', user_query, re.IGNORECASE)
+            if search_match:
+                search_term = search_match.group(1).strip()
+                print(f"🔎 Searching for file: {search_term}")
+                search_result = self.file_search.find_by_name(search_term, ".", True, 20)
+                tool_results.append(search_result)
+
+        if 'list_movies' in needed_tools:
+            print(f"🎬 Listing movies...")
+            movies = self.media_library.list_movies(".", "name")
+            tool_results.append(movies)
+
+        if 'list_series' in needed_tools:
+            print(f"📺 Listing TV series...")
+            series = self.media_library.list_series(".")
+            tool_results.append(series)
+
+        if 'categorize_media' in needed_tools:
+            print(f"📊 Categorizing media...")
+            categories = self.media_library.categorize_media(".")
+            tool_results.append(categories)
+
+        if 'recent_added' in needed_tools:
+            print(f"🆕 Finding recently added files...")
+            recent = self.media_library.recent_added(".", 7)
+            tool_results.append(recent)
+
+        if 'open_directory' in needed_tools:
+            dir_match = re.search(r'(?:open|show)\s+(?:directory|folder)\s+(.+)', user_query, re.IGNORECASE)
+            if dir_match:
+                dir_path = dir_match.group(1).strip()
+                print(f"📂 Opening directory: {dir_path}")
+                open_result = self.directory_opener.open_directory(dir_path)
+                tool_results.append(open_result)
+
+        if 'find_subtitles' in needed_tools:
+            video_match = re.search(r'(?:subtitle|srt)\s+(?:for\s+)?(.+)', user_query, re.IGNORECASE)
+            if video_match:
+                video_path = video_match.group(1).strip()
+                print(f"📝 Finding subtitles for: {video_path}")
+                subs = self.subtitle_tool.find_subtitles(video_path)
+                tool_results.append(subs)
+
+        if 'list_videos_no_subs' in needed_tools:
+            print(f"🔍 Finding videos without subtitles...")
+            no_subs = self.subtitle_tool.list_videos_without_subtitles(".")
+            tool_results.append(no_subs)
         
         # If we have tool results, return them directly (GPT-2 is too small for proper responses)
         if tool_results:
